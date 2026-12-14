@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GuardLock – Interactive Engineering Design Document</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔐%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F2EE;--surface:#FFFFFF;--ink:#16202A;--muted:#5A6672;--line:#CFCDC5;--accent:#C4372B;--sig:#1D5FA8;--ok:#1E8A5A;--warn:#B87A0C;
+ --scr:#0E1A24;--scr-ink:#D7E4EE;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171D;--surface:#18222A;--ink:#E8E6E0;--muted:#98A5B0;--line:#2D3B46;--accent:#EF6254;--sig:#5EA2E8;--ok:#3CC58A;--warn:#E8A93A}}
+:root[data-theme="dark"]{--bg:#10171D;--surface:#18222A;--ink:#E8E6E0;--muted:#98A5B0;--line:#2D3B46;--accent:#EF6254;--sig:#5EA2E8;--ok:#3CC58A;--warn:#E8A93A}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 "IBM Plex Sans",system-ui,sans-serif;display:grid;grid-template-columns:230px minmax(0,1fr)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+h1,h2,h3{font-family:Archivo,"Arial Narrow",sans-serif;margin:0;line-height:1.1}
+h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;stretch:condensed;letter-spacing:-.01em}
+h2{font-size:1.7rem;font-weight:800;margin:4px 0 12px}
+h3{font-size:1.05rem;font-weight:600;margin:18px 0 8px}
+p{margin:.4rem 0}
+.mono,.eye,th,code,pre{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+.eye{font-size:.8rem;color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:6px}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+aside{position:sticky;top:env(safe-area-inset-top,0px);height:100vh;padding:24px 16px;border-right:1px solid var(--line);overflow:auto}
+aside b{font-family:Archivo,sans-serif;font-size:1.2rem}
+aside nav{display:flex;flex-direction:column;margin-top:14px}
+aside a{padding:6px 8px;border-left:3px solid transparent;text-decoration:none;color:var(--muted);font-size:.9rem}
+aside a:hover,aside a.on{color:var(--ink);border-color:var(--accent);background:var(--surface)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 11px;border-radius:4px}
+button:hover,button.on{border-color:var(--sig);color:var(--sig)}
+main{padding:28px clamp(16px,4vw,48px) 60px;max-width:980px;width:100%}
+section{padding:34px 0;border-bottom:1px dashed var(--line)}
+.sc{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;color:var(--muted);font-weight:500;background:var(--bg);white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.card{border:1px solid var(--line);border-top:3px solid var(--sig);background:var(--surface);padding:12px}
+.card b{font-family:Archivo,sans-serif;font-size:1.6rem;display:block;color:var(--sig)}
+.tb{display:grid;grid-template-columns:140px 1fr;border:1px solid var(--line);background:var(--surface);margin:14px 0;font-size:.9rem}
+.tb div{padding:6px 10px;border-bottom:1px solid var(--line)}.tb div:nth-child(odd){background:var(--bg);color:var(--muted)}
+svg text{font-family:"IBM Plex Mono",monospace;fill:var(--ink)}
+svg .b{fill:var(--surface);stroke:var(--ink);stroke-width:1.3}svg .s{fill:var(--bg)}svg .l{stroke:var(--ink);stroke-width:1.3;fill:none}
+svg .sig{stroke:var(--sig)}svg .pw{stroke:var(--accent);stroke-dasharray:5 3}svg .m{fill:var(--muted);font-size:10px}
+.cap{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+pre{background:var(--scr);color:var(--scr-ink);padding:10px 12px;overflow-x:auto;font-size:.78rem;margin:8px 0}
+code{font-size:.85em;background:var(--bg);padding:1px 4px}
+#v3{position:relative;height:430px;background:var(--scr);border:1px solid var(--line)}
+#v3 canvas{display:block;width:100%;height:100%}
+.lab{position:absolute;font:11px "IBM Plex Mono",monospace;color:#fff;background:rgba(10,20,30,.78);padding:1px 5px;border-radius:3px;pointer-events:none;transform:translate(8px,-50%);white-space:nowrap}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.scr{background:var(--scr);color:var(--scr-ink);border-radius:10px;padding:14px}
+.scr h3{margin:0 0 8px;color:var(--scr-ink)}
+.scr button{background:#1B2B38;color:var(--scr-ink);border-color:#35495A}
+.st{font:500 1.3rem "IBM Plex Mono",monospace;padding:8px;text-align:center;border-radius:6px;background:#17303F;border:2px solid #2C9C6C;color:#5FE0A4}
+[data-s="UNLOCKED"] .st{border-color:#D9A441;color:#F2C468}[data-s="WARNING"] .st{border-color:#E8A93A;color:#F2C468}[data-s="ALARM"] .st{border-color:#F0594D;color:#FF8A80;animation:bl .6s infinite alternate}
+@keyframes bl{to{opacity:.5}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0}
+.elog{height:200px;overflow:auto;font:12px/1.5 "IBM Plex Mono",monospace;background:#08121A;padding:8px;border-radius:6px;color:#9FD4B8}
+.elog .w{color:#F2C468}.elog .a{color:#FF8A80}
+.bar{display:flex;height:16px;margin:12px 0 4px}
+.bar i{display:block}
+.sw{display:inline-flex;gap:6px;align-items:center;margin:6px 10px 0 0;color:var(--scr-ink)}
+@media(max-width:900px){body{display:block}aside{position:sticky;height:auto;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);z-index:50;background:var(--bg)}aside b{display:none}aside nav{flex-direction:row;overflow-x:auto;margin:0}aside a{white-space:nowrap;border-left:0;border-bottom:3px solid transparent}html{scroll-padding-top:60px}.cards,.demo{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<aside><b>GuardLock</b><nav id="idx" aria-label="Document index">
+<a href="#s1">01 · Overview</a><a href="#s2">02 · Design approach</a><a href="#s3">03 · Architecture</a><a href="#s4">04 · Block diagram</a><a href="#s5">05 · Flowcharts</a><a href="#s6">06 · Specs</a><a href="#s7">07 · 3D model</a><a href="#s8">08 · Virtual demo</a><a href="#s9">09 · Bill of materials</a></nav></aside>
+<main>
+<section id="s1"><div class="eye">01 · Overview</div>
+<h1>GuardLock: ESP32 smart lock with intrusion alerts</h1>
+<div class="tb"><div>Document no.</div><div>[ICTM-SL-001] · Rev A</div><div>Date</div><div>November 2026</div><div>Team</div><div>Manahil Ali, Awais Ahmad Khan, and Maryam Nazar · Supervisor: Umer Farooq </div><div>Course</div><div>ICT-Enabled Mechatronic Systems (Smart Sustainable Cities &amp; Healthy Living)</div></div>
+<p>A low-cost smart lock built from locally available parts. It opens for a PIN, an RFID card or the owner’s phone, and uses two PIR sensors and a reed switch to detect loitering and forced entry. A buzzer sounds locally and the owner gets a push alert.</p>
+<div class="cards"><div class="card"><b>≤ 2 s</b>Unlock latency from a valid PIN, card or app command.</div><div class="card"><b>≤ 3 s</b>PIR event to phone alert; buzzer on within 500 ms.</div><div class="card"><b>≥ 95%</b>Detection accuracy over 50 bench trials; idle ≤ 150 mA at 5 V.</div></div>
+<div class="sc"><table><tr><th>Aspect</th><th>Benchtop prototype</th><th>Full-scale system</th></tr>
+<tr><td>Actuator</td><td>12 V solenoid bolt, demo door panel</td><td>Motorized deadbolt / electric strike</td></tr>
+<tr><td>Credentials</td><td>Keypad, RFID cards, app unlock</td><td>Add fingerprint, guest codes</td></tr>
+<tr><td>Sensing</td><td>2 × PIR, reed switch</td><td>Add ESP32-S3 camera, tamper sensor</td></tr>
+<tr><td>Connectivity</td><td>Wi-Fi, Firebase, Telegram/push</td><td>Wi-Fi + GSM fallback, MQTT, OTA</td></tr>
+<tr><td>Power</td><td>12 V adapter, 18650 backup</td><td>Battery pack, solar option</td></tr></table></div></section>
+
+<section id="s2"><div class="eye">02 · Design approach</div><h2>Design approach</h2>
+<p><b>Principles.</b> Fail secure: the lock stays locked if power or Wi-Fi is lost. The local path (keypad, RFID, buzzer) never depends on the internet. The solenoid runs on its own 12 V rail so its switching current cannot reset the ESP32.</p>
+<p><b>Mechanical.</b> A 12 V solenoid bolt retracts to unlock and springs back when de-energized. A magnetic reed switch on the frame reports door state. Two PIR sensors cover the approach path on each side of the door.</p>
+<h3>Corrections applied to the report</h3>
+<div class="sc"><table><tr><th>Item</th><th>Was</th><th>Now</th></tr>
+<tr><td>Prototype cost</td><td>“Roughly PKR 7,000” in the case study text</td><td>PKR 8,100, matching the itemized BOM</td></tr>
+<tr><td>PIR thresholds</td><td>Demo timings (4 s / 8 s) could be read as real values</td><td>Real: warning at 10 s, alarm at 30 s; demo is time-scaled</td></tr>
+<tr><td>Pin map</td><td>Pins not fixed</td><td>Proposed pins in section 06; verify on breadboard</td></tr></table></div></section>
+
+<section id="s3"><div class="eye">03 · Architecture</div><h2>Layered architecture</h2>
+<div class="sc"><svg viewBox="0 0 720 330" width="720" role="img" aria-label="Five-layer architecture"><g id="lay"></g></svg></div>
+<p class="cap">Protocols per link: SPI (RFID), GPIO (keypad, PIR, reed, relay, buzzer), Wi-Fi 802.11 + TLS (ESP32 to cloud), HTTPS / FCM (cloud to phone).</p></section>
+
+<section id="s4"><div class="eye">04 · Block diagram</div><h2>Block diagram</h2>
+<div class="sc"><svg viewBox="0 0 720 340" width="720" role="img" aria-label="Block diagram with labelled buses">
+<g class="b"><rect class="b" x="10" y="20" width="150" height="38"/><rect class="b" x="10" y="75" width="150" height="38"/><rect class="b" x="10" y="130" width="150" height="38"/><rect class="b" x="10" y="185" width="150" height="38"/></g>
+<text x="22" y="43" font-size="12">MFRC522 RFID</text><text x="22" y="98" font-size="12">4×3 keypad</text><text x="22" y="153" font-size="12">2× HC-SR501 PIR</text><text x="22" y="208" font-size="12">Reed switch</text>
+<rect class="b s" x="270" y="60" width="180" height="150" stroke-width="2"/><text x="290" y="110" font-size="14" font-weight="600">ESP32-WROOM-32</text><text x="290" y="132" class="m">state machine</text><text x="290" y="150" class="m">Wi-Fi · FreeRTOS</text>
+<rect class="b" x="560" y="20" width="150" height="38"/><rect class="b" x="560" y="75" width="150" height="38"/><rect class="b" x="560" y="130" width="150" height="38"/><rect class="b" x="560" y="185" width="150" height="38"/>
+<text x="572" y="43" font-size="12">Relay / MOSFET</text><text x="572" y="98" font-size="12">12 V solenoid</text><text x="572" y="153" font-size="12">Buzzer + driver</text><text x="572" y="208" font-size="12">Status LEDs</text>
+<path class="l sig" d="M160 39H270M160 94H270M160 149H270M160 204H270M450 39H560M450 94H500V94M450 149H560M450 204H560"/><path class="l" d="M635 58V75"/>
+<text x="190" y="33" class="m">SPI</text><text x="180" y="88" class="m">GPIO ×7</text><text x="185" y="143" class="m">GPIO 34/35</text><text x="185" y="198" class="m">GPIO 32</text><text x="480" y="33" class="m">GPIO 4</text><text x="475" y="143" class="m">GPIO 15</text><text x="475" y="198" class="m">GPIO 16/17</text>
+<path class="l sig" d="M360 60V20H420"/><rect class="b" x="420" y="4" width="120" height="30" style="display:none"/>
+<g><rect class="b" x="270" y="260" width="180" height="60" style="stroke-dasharray:5 3;stroke:var(--accent)"/><text x="282" y="283" font-size="11">12 V adapter → LM2596</text><text x="282" y="300" font-size="11">5 V rail · 18650 backup</text></g>
+<path class="l pw" d="M360 260V210"/><path class="l pw" d="M450 290H680V223"/>
+<text x="478" y="282" class="m" style="fill:var(--accent)">12 V rail (separate)</text><text x="368" y="240" class="m" style="fill:var(--accent)">5 V</text>
+<text x="290" y="16" class="m" style="fill:var(--sig)">Wi-Fi → Firebase / FCM / Telegram</text></svg></div>
+<p class="cap">Blue lines are signal buses. Red dashed lines are power, drawn separately so the solenoid’s 12 V rail never shares a path with logic supply.</p></section>
+
+<section id="s5"><div class="eye">05 · Flowcharts</div><h2>Flowcharts</h2>
+<div class="tabs" role="tablist" id="ft"></div><div class="sc"><div id="fv" style="padding:8px"></div></div><p class="cap" id="fc"></p></section>
+
+<section id="s6"><div class="eye">06 · System design &amp; specs</div><h2>System design &amp; specs</h2>
+<h3>Hardware subsystem</h3>
+<div class="sc"><table><tr><th>Component</th><th>Interface</th><th>Function</th><th>Operating rule</th></tr>
+<tr><td>MFRC522</td><td>SPI: SS 5, SCK 18, MOSI 23, MISO 19, RST 22</td><td>Reads card UID</td><td>UID in allow-list unlocks for 5 s; unknown UID = WARNING</td></tr>
+<tr><td>4×3 keypad</td><td>Rows 13, 12, 14, 27 · Cols 26, 25, 33</td><td>4-digit PIN</td><td>3 wrong PINs = 60 s lockout + ALARM</td></tr>
+<tr><td>HC-SR501 ×2</td><td>GPIO 34, 35 (input only)</td><td>Presence</td><td>High &gt; 10 s while LOCKED = WARNING; &gt; 30 s = ALARM</td></tr>
+<tr><td>Reed switch</td><td>GPIO 32, pull-up</td><td>Door state</td><td>Open while LOCKED = ALARM (forced entry)</td></tr>
+<tr><td>Relay + solenoid</td><td>GPIO 4, flyback diode</td><td>Locking</td><td>Energized max 5 s, then relock</td></tr>
+<tr><td>Buzzer, LEDs</td><td>GPIO 15 (driver), 16 red, 17 green</td><td>Local alarm</td><td>Buzzer on in ALARM until silenced or 60 s</td></tr></table></div>
+<p class="cap">Proposed pins; verify against the DevKit before wiring.</p>
+<h3>Web subsystem</h3>
+<div class="sc"><table><tr><th>Component</th><th>Interface</th><th>Function</th><th>Operating rule</th></tr>
+<tr><td>ESP32 firmware</td><td>HTTPS/TLS to Firebase RTDB</td><td>Publishes state, receives commands</td><td>Event queue; retry 2 s, 4 s, 8 s on failure</td></tr>
+<tr><td>Dashboard (PWA)</td><td>Firebase JS SDK</td><td>Live status, Lock/Unlock, Silence</td><td>Commands carry an ID and expire after 10 s</td></tr>
+<tr><td>Alerts</td><td>FCM / Telegram Bot API</td><td>Push on WARNING and ALARM</td><td>Deduplicate: one alert per event ID</td></tr></table></div>
+<h3>Example frames</h3>
+<pre>EVENT   {"id":"EVT-0142","type":"INTRUSION_WARNING","source":"PIR1","lock":"LOCKED","door":"CLOSED","ts":1763712000}
+COMMAND {"id":"CMD-0031","cmd":"UNLOCK","by":"owner-app","ttl":10}
+ACK     {"id":"CMD-0031","status":"DONE","lock":"UNLOCKED"}</pre>
+<h3>Failure handling</h3>
+<div class="sc"><table><tr><th>Failure</th><th>Detection</th><th>Response</th></tr>
+<tr><td>Wi-Fi lost</td><td>Publish timeout (3 s)</td><td>Run locally, queue events, retry with back-off, flag “offline”</td></tr>
+<tr><td>Mains lost</td><td>Supply sense on 5 V rail</td><td>Switch to 18650, send “MAINS_LOST”, stay locked</td></tr>
+<tr><td>Command expired</td><td>TTL exceeded</td><td>Reject, log CMD-ERR, no actuation</td></tr>
+<tr><td>Solenoid stuck</td><td>Reed/bolt state mismatch</td><td>Retry once, then ALARM and notify owner</td></tr></table></div></section>
+
+<section id="s7"><div class="eye">07 · 3D model</div><h2>3D model</h2>
+<div class="ctl" id="cam"></div>
+<div id="v3"></div>
+<div class="ctl"><button id="ex">Exploded view</button><button class="on" data-m="solid">Solid</button><button data-m="xray">X-ray</button><button data-m="wire">Wireframe</button><button id="lb" class="on">Labels</button></div>
+<p class="cap">Drag to orbit, scroll or pinch to zoom. Built from primitive geometries.</p></section>
+
+<section id="s8"><div class="eye">08 · Virtual demo</div><h2>Virtual demo</h2>
+<div class="demo" id="app" data-s="LOCKED">
+<div class="scr"><h3>Lock panel</h3><div class="st" id="st">LOCKED</div>
+<div class="mono" id="pin" style="font-size:1.4rem;text-align:center;letter-spacing:.4em;margin-top:8px;min-height:34px">&nbsp;</div><div class="pad" id="pad"></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button id="r1">Owner card</button><button id="r2">Unknown card</button><button id="dr">Open door</button><button id="ap">App: unlock</button><button id="sl">Silence</button></div>
+<label class="sw"><input type="checkbox" id="lo"> Person loitering</label><label class="sw"><input type="checkbox" id="sn"> Buzzer sound</label>
+<p class="mono" style="font-size:.75rem;color:#8FA3B3" id="pm">PIN 1234. Demo time: warning 4 s, alarm 8 s.</p></div>
+<div class="scr"><h3>Event log</h3><div class="elog" id="lg"></div></div></div></section>
+
+<section id="s9"><div class="eye">09 · Bill of materials</div><h2>Bill of materials</h2>
+<div class="sc"><table id="bom"><tr><th>Item</th><th>Qty</th><th>Unit (PKR)</th><th>Line (PKR)</th><th>Source</th></tr></table></div>
+<div class="bar" id="bar" role="img" aria-label="Cost split bar"></div><p class="cap" id="bl"></p></section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},NS="http://www.w3.org/2000/svg";
+// index highlight
+var links=[].slice.call(document.querySelectorAll("#idx a"));
+addEventListener("scroll",function(){var y=scrollY+120,cur=links[0];links.forEach(function(a){var s=document.querySelector(a.hash);if(s&&s.offsetTop<=y)cur=a});links.forEach(function(a){a.classList.toggle("on",a===cur)})});
+// layered architecture
+var L=[["Application","Owner phone / PWA dashboard, Telegram","#1D5FA8"],["Cloud","Firebase Realtime DB + Cloud Messaging","#1D5FA8"],["Network","Wi-Fi 802.11 b/g/n, TLS 1.2","#1E8A5A"],["Edge","ESP32-WROOM-32: state machine, event queue","#C4372B"],["Perception & actuation","RFID, keypad, 2×PIR, reed, relay, buzzer, LEDs","#B87A0C"]];
+var P=["HTTPS · FCM","Firebase SDK / REST","Wi-Fi · TLS","SPI · GPIO"];
+var g=$("lay");L.forEach(function(l,i){var y=10+i*62;g.insertAdjacentHTML("beforeend",'<rect class="b" x="10" y="'+y+'" width="520" height="46" style="stroke:'+l[2]+'"/><text x="24" y="'+(y+20)+'" font-size="13" font-weight="600">'+l[0]+'</text><text x="24" y="'+(y+37)+'" class="m">'+l[1]+'</text>');
+ if(i<4)g.insertAdjacentHTML("beforeend",'<path class="l sig" d="M270 '+(y+46)+'V'+(y+62)+'"/><text x="545" y="'+(y+58)+'" class="m">'+P[i]+'</text>')});
+// flowcharts
+var F={"Main flow":{c:"Main control loop. The ESP32 reacts to credentials, sensors and app commands; Wi-Fi loss never blocks local entry.",n:[["s","Boot: connect Wi-Fi, subscribe to commands"],["p","State = LOCKED, LED green"],["d","Event?","credential · PIR · reed · app cmd"],["d","Valid credential?","No: tries + 1; 3 = lockout 60 s + ALARM"],["p","Relay on 5 s: UNLOCKED, log EVT"],["p","Relock, publish event, back to idle"]]},
+"Access flow":{c:"Credential check order. Lockout is tested first so repeated guessing is cut off before any comparison.",n:[["s","Credential received (PIN / UID / app)"],["d","Lockout active?","Yes: reject, log LOCKOUT"],["d","PIN = 1234, UID in list or token valid?","No: WRONG_CRED, tries + 1"],["p","Energize solenoid (max 5 s)"],["p","Publish EVT-UNLOCK, push to owner"],["s","Relock and return to LOCKED"]]},
+"Hardware and alert flow":{c:"Intrusion path with failure handling. Alerts are queued and retried 2 s, 4 s, 8 s if the network is down.",n:[["s","PIR rising edge or reed opens"],["d","Lock = LOCKED?","No: ignore (owner is inside)"],["d","Reed opened?","Yes: ALARM at once (forced entry)"],["d","Presence > 10 s?","No: ignore"],["p","WARNING: amber LED, push alert"],["d","Presence > 30 s or repeat?","Yes: ALARM, buzzer on"],["p","Publish; on failure queue and retry"],["s","Owner silences or 60 s timeout: LOCKED"]]}};
+function flow(n){var h=n.length*74+10,s='<svg viewBox="0 0 640 '+h+'" width="640" role="img">';n.forEach(function(x,i){var y=8+i*74,t=x[0],r=t==="s"?23:(t==="d"?4:2);
+ s+='<rect class="b" x="40" y="'+y+'" width="340" height="46" rx="'+r+'"'+(t==="d"?' style="stroke:var(--warn);stroke-width:2"':(t==="s"?' style="stroke:var(--accent)"':""))+'/><text x="54" y="'+(y+28)+'" font-size="12">'+x[1]+'</text>';
+ if(x[2])s+='<text x="394" y="'+(y+28)+'" class="m">'+x[2]+'</text>';if(i<n.length-1)s+='<path class="l sig" d="M210 '+(y+46)+'V'+(y+74)+'"/>'});return s+"</svg>"}
+var ft=$("ft");Object.keys(F).forEach(function(k,i){var b=document.createElement("button");b.textContent=k;b.setAttribute("role","tab");b.onclick=function(){show(k)};ft.appendChild(b)});
+function show(k){[].forEach.call(ft.children,function(b){b.classList.toggle("on",b.textContent===k)});$("fv").innerHTML=flow(F[k].n);$("fc").textContent=F[k].c}show("Main flow");
+// BOM
+var B=[["ESP32-WROOM-32 DevKit",1,1500,"Hafeez Centre / Daraz"],["MFRC522 RFID + 3 cards",1,600,"Local shops"],["4×3 keypad",1,250,"Local shops"],["HC-SR501 PIR",2,200,"Local shops"],["12 V solenoid lock",1,1800,"Daraz"],["5 V relay module",1,250,"Local shops"],["Buzzer + LEDs",1,100,"Local shops"],["Reed switch",1,150,"Local shops"],["LM2596 buck converter",1,350,"Local shops"],["12 V 2 A adapter",1,700,"Local shops"],["18650 cell + charger module",1,800,"Local shops"],["Wires, PCB, enclosure",1,1200,"Local shops"]];
+var tot=0,bt=$("bom"),col=["#1D5FA8","#C4372B","#1E8A5A","#B87A0C","#7A5AA8","#5A6672"];
+B.forEach(function(r){var l=r[1]*r[2];tot+=l;bt.insertAdjacentHTML("beforeend","<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2].toLocaleString()+"</td><td>"+l.toLocaleString()+"</td><td>"+r[3]+"</td></tr>")});
+bt.insertAdjacentHTML("beforeend","<tr><td><b>Total</b></td><td></td><td></td><td><b>"+tot.toLocaleString()+"</b></td><td></td></tr>");
+var grp=[["Lock, relay, power",[4,5,8,9,10]],["Controller",[0]],["Sensors, input",[1,2,3,7]],["Other",[6,11]]],bar=$("bar"),bl=[];
+grp.forEach(function(x,i){var v=0;x[1].forEach(function(k){v+=B[k][1]*B[k][2]});bar.insertAdjacentHTML("beforeend",'<i style="width:'+(v/tot*100)+'%;background:'+col[i]+'"></i>');bl.push(x[0]+" "+Math.round(v/tot*100)+"%")});
+$("bl").textContent="Cost split: "+bl.join(" · ");
+// 3D
+var v3=$("v3");
+if(!window.THREE||!THREE.OrbitControls){v3.innerHTML='<p style="color:#fff;padding:20px">The 3D viewer needs an internet connection to load Three.js. Reconnect and reload.</p>'}
+else{
+var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,100),ren=new THREE.WebGLRenderer({antialias:true});v3.appendChild(ren.domElement);
+var ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.enableDamping=true;sc.background=new THREE.Color(0x0E1A24);
+sc.add(new THREE.AmbientLight(0xffffff,.7));var dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(4,6,8);sc.add(dl);
+sc.add(new THREE.GridHelper(8,16,0x35495A,0x1B2B38)).position.y=-1.5;
+var parts=[],mats=[];
+function add(n,geo,color,pos,ex,rot){var m=new THREE.MeshStandardMaterial({color:color,roughness:.6,metalness:.2}),o=new THREE.Mesh(geo,m);o.position.set(pos[0],pos[1],pos[2]);if(rot)o.rotation.set(rot[0],rot[1],rot[2]);o.userData={n:n,p:o.position.clone(),e:new THREE.Vector3(ex[0],ex[1],ex[2])};sc.add(o);parts.push(o);mats.push(m);return o}
+var B3=THREE.BoxGeometry,C3=THREE.CylinderGeometry,S3=THREE.SphereGeometry;
+add("Door panel",new B3(2,3,.12),0x8A6B3D,[0,0,0],[0,0,-1.2]);
+add("Door frame",new B3(2.3,3.3,.1),0x3A4652,[0,0,-.12],[0,0,-2]);
+add("Solenoid lock",new B3(.9,.35,.3),0xC4372B,[-.9,-.2,-.25],[-1.2,0,-.8]);
+add("Bolt",new C3(.08,.08,.9,16),0xD8D4CB,[-1.05,-.2,-.12],[-1.4,0,-.2],[0,0,Math.PI/2]);
+add("Keypad",new B3(.7,.95,.1),0x1B2B38,[.35,.15,.11],[.9,.2,1.2]);
+add("RFID reader",new B3(.7,.45,.08),0x1D5FA8,[.35,-.65,.1],[.9,-.2,1.2]);
+add("ESP32 board",new B3(.8,.5,.08),0x1E8A5A,[-.2,.9,-.2],[-1.4,.6,-.6]);
+add("Relay module",new B3(.5,.4,.12),0x2E5E8A,[.5,.9,-.2],[1.2,.7,-.6]);
+add("PIR sensor 1",new S3(.17,16,12),0xF2F2EE,[-.75,1.25,.12],[-1.2,.7,.9]);
+add("PIR sensor 2",new S3(.17,16,12),0xF2F2EE,[-.75,-1.25,.12],[-1.2,-.7,.9]);
+add("Buzzer",new C3(.14,.14,.12,20),0x222222,[.8,1.25,.1],[1.2,.6,.9],[Math.PI/2,0,0]);
+add("Battery 18650",new C3(.1,.1,.65,16),0xB87A0C,[.1,-1.1,-.2],[.4,-1.2,-.7],[0,0,Math.PI/2]);
+add("Reed switch",new B3(.35,.08,.08),0xEEEEEE,[.95,-1.55,-.1],[1.3,-1.1,-.2]);
+var labs=parts.map(function(p){var d=document.createElement("div");d.className="lab";d.textContent=p.userData.n;v3.appendChild(d);return d});
+var exOn=false,labOn=true,pr={iso:[3.5,2.2,5.5],front:[0,0,7.5],side:[7.5,0,0],back:[0,0,-7.5],top:[0,8,.1]},cb=$("cam");
+Object.keys(pr).forEach(function(k){var b=document.createElement("button");b.textContent=k[0].toUpperCase()+k.slice(1);b.onclick=function(){cam.position.set(pr[k][0],pr[k][1],pr[k][2]);ctl.target.set(0,0,0)};cb.appendChild(b)});
+cam.position.set.apply(cam.position,pr.iso);
+$("ex").onclick=function(){exOn=!exOn;this.classList.toggle("on",exOn)};
+$("lb").onclick=function(){labOn=!labOn;this.classList.toggle("on",labOn)};
+[].forEach.call(document.querySelectorAll("[data-m]"),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll("[data-m]"),function(x){x.classList.toggle("on",x===b)});var m=b.dataset.m;mats.forEach(function(t){t.wireframe=m==="wire";t.transparent=m==="xray";t.opacity=m==="xray"?.35:1;t.needsUpdate=true})}});
+function rs(){var w=v3.clientWidth,h=v3.clientHeight;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}rs();addEventListener("resize",rs);
+var v=new THREE.Vector3();
+(function loop(){requestAnimationFrame(loop);parts.forEach(function(p,i){var t=exOn?p.userData.p.clone().add(p.userData.e):p.userData.p;p.position.lerp(t,.12);
+ if(labOn){v.copy(p.position).project(cam);var vis=v.z<1;labs[i].style.display=vis?"block":"none";labs[i].style.left=((v.x+1)/2*v3.clientWidth)+"px";labs[i].style.top=((1-v.y)/2*v3.clientHeight)+"px"}else labs[i].style.display="none"});ctl.update();ren.render(sc,cam)})()}
+// virtual demo
+var app=$("app"),S={st:"LOCKED",lock:"LOCKED",door:"CLOSED",pin:"",tries:0,lu:0,loit:0,n:0},bt2,rt;
+function lg(t,src,c){S.n++;var d=document.createElement("div");d.textContent=JSON.stringify({id:"EVT-"+("000"+S.n).slice(-4),type:t,source:src,lock:S.lock,door:S.door});if(c)d.className=c;$("lg").appendChild(d);$("lg").scrollTop=1e5}
+function rd(){app.dataset.s=S.st;$("st").textContent=S.st+" · door "+S.door}
+function ac(){try{window._a=window._a||new (window.AudioContext||window.webkitAudioContext)();var o=_a.createOscillator(),g=_a.createGain();o.frequency.value=1800;g.gain.value=.05;o.connect(g);g.connect(_a.destination);o.start();o.stop(_a.currentTime+.15)}catch(e){}}
+function ss(s){S.st=s;rd();clearInterval(bt2);if(s==="ALARM"){if($("sn").checked)ac();bt2=setInterval(function(){if($("sn").checked)ac()},350)}}
+function un(src){S.lock="UNLOCKED";S.tries=0;if(S.st!=="ALARM")S.st="UNLOCKED";rd();lg("UNLOCK",src);clearTimeout(rt);rt=setTimeout(function(){S.lock="LOCKED";if(S.st==="UNLOCKED")S.st="LOCKED";rd();lg("RELOCK","timer")},5000)}
+function wn(w,s){if(S.st!=="ALARM"){ss("WARNING");lg(w,s,"w")}}
+function al(w,s){if(S.st!=="ALARM"){ss("ALARM");lg(w,s,"a")}}
+var pd=$("pad");["1","2","3","4","5","6","7","8","9","C","0","OK"].forEach(function(k){var b=document.createElement("button");b.textContent=k;b.onclick=function(){
+ if(Date.now()<S.lu){$("pm").textContent="Keypad locked for "+Math.ceil((S.lu-Date.now())/1000)+" s.";return}
+ if(k==="C")S.pin="";else if(k==="OK"){if(S.pin==="1234")un("keypad");else{S.tries++;lg("WRONG_PIN","keypad","w");if(S.tries>=3){S.lu=Date.now()+60000;S.tries=0;al("LOCKOUT","keypad")}else if(S.tries===2)wn("WARN_2_WRONG","keypad")}S.pin=""}else if(S.pin.length<4)S.pin+=k;$("pin").textContent=S.pin.replace(/./g,"•")||"\u00a0"};pd.appendChild(b)});
+$("r1").onclick=function(){un("rfid")};$("r2").onclick=function(){lg("UNKNOWN_CARD","rfid","w");wn("WARN_CARD","rfid")};
+$("ap").onclick=function(){un("app")};$("sl").onclick=function(){S.loit=0;$("lo").checked=false;ss(S.lock==="UNLOCKED"?"UNLOCKED":"LOCKED");lg("SILENCED","app")};
+$("dr").onclick=function(){if(S.door==="CLOSED"){S.door="OPEN";$("dr").textContent="Close door";lg("DOOR_OPEN","reed");if(S.lock==="LOCKED")al("FORCED_ENTRY","reed")}else{S.door="CLOSED";$("dr").textContent="Open door";lg("DOOR_CLOSED","reed")}rd()};
+$("lo").onchange=function(){S.loit=this.checked?1:0;if(this.checked)lg("PIR_TRIGGER","PIR1")};
+setInterval(function(){if(S.loit>0&&S.lock==="LOCKED"){S.loit++;if(S.loit===5)wn("INTRUSION_WARNING","PIR1");if(S.loit===9)al("INTRUSION_ALARM","PIR1")}},1000);
+lg("BOOT","esp32");rd();
+})();
+</script>
+</body>
+</html>
